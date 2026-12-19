@@ -1,0 +1,33 @@
+{
+  "productName": "Evrima Overlay",
+  "version": "0.1.1",
+  "identifier": "vn.evrima.overlay",
+  "build": {
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../dist",
+    "beforeBuildCommand": "npm run build",
+    "beforeDevCommand": "npm run dev"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Evrima Overlay",
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "maximized": true,
+        "width": 1220,
+        "height": 820
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' ipc: http://ipc.localhost; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico", "icons/icon.png"]
+  }
+}
