@@ -4,6 +4,7 @@ use std::{fs::OpenOptions, io::Write, sync::Mutex, time::Duration};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 static WRITE: Mutex<()> = Mutex::new(());
 type Reply = Result<Value, String>;
+const OVERLAY_API_VERSION: &str = "2";
 fn vault() -> Result<keyring::Entry, String> {
     keyring::Entry::new("vn.evrima.overlay", "IslePilot").map_err(|e| e.to_string())
 }
@@ -38,6 +39,8 @@ fn call(token: &str, path: &str, body: Option<Value>) -> Reply {
         None => c.get(url),
     };
     let r = req
+        .header("Accept", "application/json")
+        .header("X-Overlay-Version", OVERLAY_API_VERSION)
         .bearer_auth(token)
         .send()
         .map_err(|_| "Mất kết nối IslePilot")?;
@@ -90,6 +93,8 @@ fn validate_login_token(
         .map_err(|_| "Không thể tạo kết nối IslePilot")?;
     let response = match client
         .get("https://islepilot.eu/api/overlay/me")
+        .header("Accept", "application/json")
+        .header("X-Overlay-Version", OVERLAY_API_VERSION)
         .bearer_auth(token)
         .send()
     {
