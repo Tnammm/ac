@@ -1,0 +1,7 @@
+# Phase 0 · Tnammm/ac
+Windows workspace main, origin/main 89c589c. Prior 8a422a9 removed demo. The dirty tree already replaced React with Svelte 5/Vite/Tauri 2 and supplied a 1.5.2 installer. Source and installer backed up outside Git before migration. Existing local user data stays in place.
+
+- Real legacy components: Windows tray and RegisterHotKey, DPAPI, HTTPS fetch, WebView2, JSON settings. No SQLite, dedicated server adapter, authenticated socket or local REST service. No bridge/RCON/Steam environment keys detected.
+- Obsolete for this scope: Leaflet, map calibration/tracker, POIs, clipboard, minimap, model registry, Three.js, skin controls, translation and data verifier. Fixtures were test-only. Garage used remote park/restore commands with no durable local ownership or reconciliation ledger. Unconfirmed responses and 404 were insufficient evidence of success.
+- Steam OpenID via /api/overlay/auth/steam previously redirected to /api/player/steam/login?client=overlay and Steam return_to /api/player/steam/callback?client=overlay. Final scheme and token unverified. Current curl returned 403 at /api/overlay/me and DNS failure for steamcommunity.com. The previous UI trusted cached credentials and accepted arbitrary pasted callback hosts. No proof of third-party access.
+- Steam library C drive manifest 376210, evrima build 27525491, client PE UE5-CL-0. Steam running, no game or dedicated process observed. No verified server log format, plugin or RCON protocol supplied. Client build cannot authorize server operations.

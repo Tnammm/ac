@@ -1,0 +1,3 @@
+# Security
+Loopback only. DPAPI user-bound local credential, hashed SQLite session mapping, 24 hour expiry. State is valid for five minutes and a callback must pass Steam check_authentication. Profile lookup is optional. Session tokens are absent from URLs, logs and SQLite plaintext.
+Trust boundary is the signed-in Windows account. Local database contents and backups are sensitive. A local process running as that user can access them. The dedicated server must independently enforce ownership and rules before any write. No raw console, input injection or privileged player endpoints. Cross-account and stale operation checks tested in isolation. Remote authorization, signed installer, full replay and adversarial testing pending.

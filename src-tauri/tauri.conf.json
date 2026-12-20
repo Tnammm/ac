@@ -1,33 +1,60 @@
 {
-  "productName": "Evrima Overlay",
-  "version": "0.1.1",
-  "identifier": "vn.evrima.overlay",
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "YoungDaSick Evrima Player Overlay",
+  "version": "1.6.0",
+  "identifier": "io.github.tnammm.youngdasic-evrima-overlay",
   "build": {
-    "devUrl": "http://localhost:5173",
-    "frontendDist": "../dist",
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
     "beforeBuildCommand": "npm run build",
-    "beforeDevCommand": "npm run dev"
+    "frontendDist": "../dist"
   },
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "Evrima Overlay",
+        "title": "YoungDaSick Evrima Player Overlay",
+        "url": "index.html",
+        "width": 470,
+        "height": 620,
+        "minWidth": 370,
+        "minHeight": 300,
+        "alwaysOnTop": true,
         "decorations": false,
         "transparent": true,
-        "alwaysOnTop": true,
-        "maximized": true,
-        "width": 1220,
-        "height": 820
+        "resizable": true
       }
     ],
     "security": {
-      "csp": "default-src 'self' ipc: http://ipc.localhost; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:"
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost http://127.0.0.1:17863 ws://127.0.0.1:17863; img-src 'self' https://avatars.steamstatic.com; style-src 'self' 'unsafe-inline'"
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
-    "icon": ["icons/icon.ico", "icons/icon.png"]
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "Vietnamese",
+          "English"
+        ]
+      }
+    },
+    "resources": {
+      "../backend/": "backend/",
+      "../node_modules/ws/": "node_modules/ws/"
+    }
   }
 }

@@ -1,0 +1,4 @@
+# Performance
+Vite production build emitted 63.99 kB JS (23.26 kB gzip) and 1.78 kB CSS. No model bundle. Server page refreshed every 30 s. Full snapshots every 5 s for connected clients. Steam manifest checked once per minute. No continuous rendering loop.
+No game FPS, CPU, GPU, RAM or VRAM comparison recorded. Compare the same scene with overlay closed, open and hidden on RTX 3050 4 GB before release.
+Windows 2026-12-20 19:18 +07 with game process present, bridge disconnected. One 5.11 s sample across overlay, backend and six WebView2 processes measured 0.039% CPU normalized across logical processors, 243.3 MiB private bytes and 453.75 MiB summed working sets (shared pages can be double counted). GPU-wide nvidia-smi snapshot 3375 MiB used and 60% utilization is not attributable to the overlay. No FPS delta recorded.

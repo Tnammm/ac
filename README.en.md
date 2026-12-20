@@ -1,0 +1,2 @@
+# YoungDaSick Player Overlay
+Windows x64 player client for SDVN #1. Requires Node.js 26 x64 under Program Files. Run the installer or see [deployment](DEPLOYMENT.md). F8 toggles visibility, F9 toggles interaction, F10 opens Garage. Steam verification establishes local identity only. Public site availability is independent of player connectivity. In-app saves and restores remain unavailable pending verified server integration. See [evidence](LIVE_TEST_REPORT.md).
