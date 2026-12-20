@@ -35,41 +35,6 @@ export type Hit = {
   value: number;
   opponent?: string;
 };
-export const demo: Dino = {
-  id: "carno",
-  name: "Atlas",
-  species: "Carnotaurus",
-  weight: 1800,
-  health: 1656,
-  maxHealth: 1800,
-  stamina: 74,
-  maxStamina: 100,
-  hunger: 81,
-  maxHunger: 100,
-  thirst: 52,
-  maxThirst: 100,
-  growth: 0.85,
-  server: "Gateway • Demo",
-  online: true,
-  position: { x: -126400, y: 23700, yaw: -60 },
-  nutrition: { carb: 82, protein: 90, lipid: 65 },
-  prime: {
-    done: 4,
-    required: 6,
-    eligible: false,
-    elder: false,
-    quests: [
-      "Đến khu bảo tồn khi còn nhỏ",
-      "Duy trì khả năng sinh sản",
-      "Hoàn thành một lần di cư",
-      "Đạt chế độ ăn hoàn hảo",
-      "Ghé thăm khu tuần tra",
-      "Sống sót đến tuổi trưởng thành",
-    ].map((name, i) => ({ name, done: i < 4 })),
-  },
-  mutations: { active: ["Efficient Digestion"] },
-  bones: [{ percent: 100 }, { percent: 76 }, { percent: 42, recovery: 28 }],
-};
 export function pct(n?: number, max = 100) {
   return Number.isFinite(n) && max > 0
     ? Math.round(Math.max(0, Math.min(100, (n! * 100) / max)))

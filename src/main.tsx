@@ -6,7 +6,6 @@ import { listen } from "@tauri-apps/api/event";
 import { register, unregisterAll } from "@tauri-apps/plugin-global-shortcut";
 import { api, native, init, useSaved, download, read, save } from "./store";
 import {
-  demo,
   pct,
   growth,
   hpDelta,
@@ -18,6 +17,7 @@ import {
 import Island from "./Island";
 import "./style.css";
 const Skin = lazy(() => import("./Skin"));
+const DinoModel = lazy(() => import("./DinoModel"));
 const pages = [
   "Tổng quan",
   "Bản đồ",
@@ -29,22 +29,14 @@ const pages = [
   "Gara",
   "Cài đặt",
 ];
-const initial = {
-  active: demo,
-  garage: [
-    { id: "rex", species: "Tyrannosaurus", name: "Bão", growth: 0.92 },
-    { id: "pachy", species: "Pachycephalosaurus", name: "Đá", growth: 0.61 },
-  ] as Dino[],
-};
 const win = native ? getCurrentWindow() : null;
 function App() {
   const [page, P] = useState(0),
     [hud, H] = useState(false),
     [lock, K] = useState(false),
     [hide, V] = useState(false);
-  const [sim, S] = useSaved("demo", true),
-    [state, D] = useSaved("demoData", initial),
-    [live, L] = useState<Dino>({});
+  const [live, L] = useState<Dino>({});
+  const [authCandidate, AuthCandidate] = useState("");
   const [status, E] = useState(""),
     [error, Err] = useState(""),
     [alpha, A] = useSaved("opacity", 92);
@@ -56,13 +48,10 @@ function App() {
     [hp, F] = useState(600),
     [damage, J] = useState(90),
     [remain, R] = useState(100);
-  const [history, T] = useState<Hit[]>([]),
-    [demoHits, U] = useState<Hit[]>([
-      { time: Date.now(), kind: "OUT", value: 245, opponent: "Ceratosaurus" },
-    ]);
-  const d = sim ? state.active : live,
-    all = sim ? state.garage : garage,
-    hits = sim ? demoHits : history;
+  const [history, T] = useState<Hit[]>([]);
+  const d = live,
+    all = garage,
+    hits = history;
   const action = useRef((key: string) => {});
   async function overlay(on: boolean, locked = false) {
     try {
@@ -114,11 +103,10 @@ function App() {
         })
         .catch((e) => Err(String(e)));
     const off = native
-      ? listen<boolean>("auth-result", (e) => {
-          if (e.payload) {
-            S(false);
+      ? listen<string>("auth-result", (e) => {
+          if (e.payload === "ok") {
             P(0);
-          } else alert("Lỗi đăng nhập");
+          } else alert(e.payload);
         })
       : null;
     return () => {
@@ -132,7 +120,7 @@ function App() {
     E("");
     G([]);
     Sale(false);
-    if (sim || !native) return;
+    if (!native) return;
     let stopped = false,
       timer = 0,
       last: Dino = {},
@@ -170,7 +158,7 @@ function App() {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [sim]);
+  }, []);
   async function refresh() {
     B(true);
     G([]);
@@ -189,9 +177,9 @@ function App() {
     }
   }
   useEffect(() => {
-    if (page === 7 && !sim && d.online) void refresh();
+    if (page === 7 && d.online) void refresh();
     else G([]);
-  }, [page, sim, d.server, d.steamId, d.online]);
+  }, [page, d.server, d.steamId, d.online]);
   async function change(op: string, item?: Dino) {
     const name = op === "rename" ? prompt("Tên mới")?.trim() : "";
     if (op === "rename" && !name) return;
@@ -206,23 +194,6 @@ function App() {
       )
     )
       return;
-    if (sim) {
-      const rest = all.filter((x) => x.id !== item?.id);
-      if (op === "park")
-        D({ active: { server: demo.server }, garage: [...all, d] });
-      if (op === "restore")
-        D({
-          active: { ...item, server: demo.server, online: true },
-          garage: d.species ? [...rest, d] : rest,
-        });
-      if (op === "rename")
-        D({
-          active: d,
-          garage: all.map((x) => (x.id === item?.id ? { ...x, name } : x)),
-        });
-      if (op === "sell") D({ active: d, garage: rest });
-      return;
-    }
     B(true);
     try {
       await api(op, {
@@ -319,20 +290,6 @@ function App() {
             {h.value}
           </p>
         ))}
-      {sim &&
-        (["IN", "OUT"] as const).map((kind) => (
-          <button
-            key={kind}
-            onClick={() =>
-              U([
-                ...hits,
-                { kind, value: 120, opponent: "Pachy", time: Date.now() },
-              ])
-            }
-          >
-            Demo {kind}
-          </button>
-        ))}
       <button
         onClick={() =>
           download(
@@ -349,7 +306,7 @@ function App() {
     </section>
   );
   const map = <Island pos={d.position} />;
-  const label = sim ? "Demo" : status || d.server || "Đang kết nối";
+  const label = status || d.server || "Chưa đăng nhập";
   if (hide) return native ? null : <button onClick={() => V(false)}>F8</button>;
   if (hud)
     return (
@@ -455,23 +412,6 @@ function App() {
             <Skin
               key={(edit ?? d).species}
               d={edit ?? d}
-              apply={
-                sim
-                  ? (palette) => {
-                      D(
-                        edit
-                          ? {
-                              ...state,
-                              garage: all.map((x) =>
-                                x.id === edit.id ? { ...x, palette } : x,
-                              ),
-                            }
-                          : { ...state, active: { ...d, palette } },
-                      );
-                      go(7);
-                    }
-                  : undefined
-              }
             />
           </Suspense>
         )}
@@ -483,18 +423,17 @@ function App() {
             >
               Gửi vào gara
             </button>
-            {!sim && (
-              <button disabled={busy || !d.online} onClick={refresh}>
-                Tải lại
-              </button>
-            )}
+            <button disabled={busy || !d.online} onClick={refresh}>Tải lại</button>
             {all.map((x, i) => (
               <section key={i}>
                 <h2>
                   {x.name} · {x.species} · {growth(x) ?? "—"}%
                 </h2>
+                <Suspense fallback="Loading 3D model">
+                  <DinoModel species={x.species} compact />
+                </Suspense>
                 <button onClick={() => go(6, x)}>3D & Skin</button>
-                {["restore", "rename", ...(sim || sell ? ["sell"] : [])].map(
+                {["restore", "rename", ...(sell ? ["sell"] : [])].map(
                   (op) => (
                     <button
                       disabled={busy || !x.id}
@@ -511,19 +450,33 @@ function App() {
         )}
         {page === 8 && (
           <section>
-            <button onClick={() => S(true)}>Demo</button>
-            <button onClick={() => D(initial)}>Đặt lại Demo</button>
             {native && (
               <>
-                <button onClick={() => S(false)}>IslePilot</button>
                 <button onClick={() => invoke("login").catch(alert)}>
                   Đăng nhập Steam
                 </button>
+                <label>
+                  Hoặc dán token / liên kết callback IslePilot
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    value={authCandidate}
+                    onChange={(e) => AuthCandidate(e.target.value)}
+                  />
+                </label>
+                <button
+                  disabled={!authCandidate.trim()}
+                  onClick={() =>
+                    invoke("complete_login", { candidate: authCandidate })
+                      .then(() => AuthCandidate(""))
+                      .catch((e) => alert(String(e)))
+                  }
+                >
+                  Xác minh và lưu token
+                </button>
                 <button
                   onClick={() =>
-                    api("logout")
-                      .then(() => S(true))
-                      .catch(alert)
+                    api("logout").catch(alert)
                   }
                 >
                   Đăng xuất
